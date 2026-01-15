@@ -112,11 +112,7 @@ export default function WorkspaceViewer({
                 }`}
               >
                 <span
-                  className={`relative inline-block cursor-pointer px-1 ${
-                    highlightedFieldId === "dx"
-                      ? "border-b-2 border-[#2fe6d6] bg-[#2fe6d6]/10"
-                      : ""
-                  }`}
+                  className="relative inline-block cursor-pointer border-b-2 border-[#2fe6d6] bg-[#2fe6d6]/10 px-1"
                   onClick={() => onSelectField?.("dx")}
                 >
                   Congestive Heart Failure, Chronic Systolic
@@ -140,11 +136,7 @@ export default function WorkspaceViewer({
                 }`}
               >
                 <span
-                  className={`relative inline-block cursor-pointer px-1 ${
-                    highlightedFieldId === "ef"
-                      ? "border-b-2 border-[#2fe6d6] bg-[#2fe6d6]/10"
-                      : ""
-                  }`}
+                  className="relative inline-block cursor-pointer border-b-2 border-[#2fe6d6] bg-[#2fe6d6]/10 px-1"
                   onClick={() => onSelectField?.("ef")}
                 >
                   Left Ventricular Ejection Fraction (LVEF) of 35%
@@ -169,11 +161,7 @@ export default function WorkspaceViewer({
                 }`}
               >
                 <span
-                  className={`relative inline-block cursor-pointer px-1 ${
-                    highlightedFieldId === "site"
-                      ? "border-b-2 border-[#fbbf24] bg-[#fbbf24]/10"
-                      : ""
-                  }`}
+                  className="relative inline-block cursor-pointer border-b-2 border-[#2fe6d6] bg-[#2fe6d6]/10 px-1"
                   onClick={() => onSelectField?.("site")}
                 >
                   NYHA Class III symptoms persists.
@@ -193,11 +181,7 @@ export default function WorkspaceViewer({
               <p>
                 Discussed{" "}
                 <span
-                  className={`relative inline-block cursor-pointer px-1 ${
-                    highlightedFieldId === "proc"
-                      ? "rounded bg-[#2fe6d6]/10 border-b-2 border-[#2fe6d6]"
-                      : ""
-                  }`}
+                  className="relative inline-block cursor-pointer border-b-2 border-[#2fe6d6] bg-[#2fe6d6]/10 px-1"
                   onClick={() => onSelectField?.("proc")}
                 >
                   ICD placement

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { simulateNetworkConditions } from "../../../../lib/api-utils";
+import { requireRole } from "../../../../lib/auth";
 import { getCaseById } from "../../../../lib/db";
 
 type Params = {
@@ -7,6 +8,8 @@ type Params = {
 };
 
 export async function GET(_: NextRequest, { params }: Params) {
+  const denied = requireRole(_, ["viewer", "reviewer"]);
+  if (denied) return denied;
   await simulateNetworkConditions();
   const { id } = await params;
   const item = getCaseById(id);

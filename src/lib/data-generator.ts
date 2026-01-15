@@ -23,6 +23,13 @@ export type Case = {
   }[];
 };
 
+export type CaseSummary = Pick<
+  Case,
+  "caseId" | "status" | "specialty" | "receivedAt" | "slaDeadline"
+> & {
+  member: Pick<Case["member"], "name">;
+};
+
 const specialties = ["Cardiology", "Oncology", "Orthopedics", "Neurology"];
 const statuses: Case["status"][] = [
   "NEW",

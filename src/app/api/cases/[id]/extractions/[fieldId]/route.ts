@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { simulateNetworkConditions } from "../../../../../../lib/api-utils";
+import { requireRole } from "../../../../../../lib/auth";
 import { getCaseById } from "../../../../../../lib/db";
 
 type Params = Promise<{ id: string; fieldId: string }>;
@@ -8,6 +9,8 @@ export async function POST(
   request: NextRequest,
   context: { params: Params }
 ) {
+  const denied = requireRole(request, ["reviewer"]);
+  if (denied) return denied;
   const { id, fieldId } = await context.params;
   await simulateNetworkConditions();
   const payload = (await request.json()) as {

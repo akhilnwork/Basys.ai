@@ -3,7 +3,7 @@
 import { List, type RowComponentProps } from "react-window";
 import { useRouter } from "next/navigation";
 import StatusPill from "../atoms/StatusPill";
-import type { Case } from "../../lib/data-generator";
+import type { Case, CaseSummary } from "../../lib/data-generator";
 
 const statusToneMap: Record<Case["status"], "success" | "pending" | "error" | "neutral"> =
   {
@@ -15,7 +15,7 @@ const statusToneMap: Record<Case["status"], "success" | "pending" | "error" | "n
   };
 
 type CaseRowData = {
-  data: { items: Case[] };
+  data: { items: CaseSummary[] };
 };
 
 type CaseRowProps = RowComponentProps<Partial<CaseRowData>>;
@@ -66,7 +66,7 @@ function CaseRow({ index, style, data }: CaseRowProps) {
 }
 
 type CaseQueueTableProps = {
-  items: Case[];
+  items: CaseSummary[];
 };
 
 export default function CaseQueueTable({ items }: CaseQueueTableProps) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Case } from "../lib/data-generator";
+import type { Case, CaseSummary } from "../lib/data-generator";
 
 type ExtractionUpdatePayload = {
   newValue: string;
@@ -9,17 +9,21 @@ type ExtractionUpdatePayload = {
   user: string;
 };
 
-async function fetchCases(): Promise<Case[]> {
-  const response = await fetch("/api/cases");
+async function fetchCases(): Promise<CaseSummary[]> {
+  const response = await fetch("/api/cases", {
+    headers: { "x-user-role": "viewer" },
+  });
   if (!response.ok) {
     throw new Error("Failed to fetch cases");
   }
-  const data = (await response.json()) as { cases: Case[] };
+  const data = (await response.json()) as { cases: CaseSummary[] };
   return data.cases;
 }
 
 async function fetchCase(caseId: string): Promise<Case | null> {
-  const response = await fetch(`/api/cases/${caseId}`);
+  const response = await fetch(`/api/cases/${caseId}`, {
+    headers: { "x-user-role": "viewer" },
+  });
   if (response.status === 404) {
     return null;
   }
@@ -60,7 +64,10 @@ export function useUpdateExtraction(caseId: string) {
         `/api/cases/${caseId}/extractions/${fieldId}`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-user-role": "reviewer",
+          },
           body: JSON.stringify(payload),
         }
       );
