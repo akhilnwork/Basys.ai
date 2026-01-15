@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 :root {
-  --fas-teal: #2fe6d6;
   --fas-bg: #0e0f11;
   --fas-pane: #15171a;
   --fas-card: #1b1e22;
@@ -33,7 +32,6 @@
 }
 
 @theme inline {
-  --color-fas-teal: var(--fas-teal);
   --color-fas-bg: var(--fas-bg);
   --color-fas-pane: var(--fas-pane);
   --color-fas-card: var(--fas-card);

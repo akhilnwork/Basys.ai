@@ -1,23 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { List, type RowComponentProps } from "react-window";
 import AppHeader from "../components/organisms/AppHeader";
+import CaseQueueTable from "../components/organisms/CaseQueueTable";
 import FilterBar from "../components/dashboard/FilterBar";
 import StatCard from "../components/molecules/StatCard";
-import StatusPill from "../components/atoms/StatusPill";
 import { useCases } from "../hooks/use-cases";
 import { useFilterStore } from "../store/use-filter-store";
-import type { Case } from "../lib/data-generator";
-
-const statusToneMap: Record<Case["status"], "success" | "pending" | "error" | "neutral"> =
-  {
-    NEW: "neutral",
-    IN_REVIEW: "pending",
-    NEEDS_INFO: "pending",
-    APPROVED: "success",
-    DENIED: "error",
-  };
 
 function LoadingSkeleton() {
   return (
@@ -47,44 +36,6 @@ function ErrorBanner({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-type CaseRowData = {
-  data: { items: Case[] };
-};
-
-type CaseRowProps = RowComponentProps<Partial<CaseRowData>>;
-
-function CaseRow({ index, style, data }: CaseRowProps) {
-  const item = data!.items[index];
-  return (
-    <div style={style} className="border-b border-border-main/40">
-      <div className="grid min-w-[1180px] grid-cols-[140px_180px_160px_180px_190px_190px_140px] items-center px-4 py-3 text-sm md:px-6">
-        <span className="font-semibold text-white">{item.caseId}</span>
-        <div className="justify-self-start">
-          <StatusPill
-            tone={statusToneMap[item.status]}
-            label={item.status.replace("_", " ")}
-          />
-        </div>
-        <span className="truncate text-text-muted">{item.specialty}</span>
-        <span className="truncate text-sm font-medium text-white">
-          {item.member.name}
-        </span>
-        <span className="truncate text-text-muted">
-          {new Date(item.receivedAt).toLocaleString()}
-        </span>
-        <span className="truncate text-text-muted">
-          {new Date(item.slaDeadline).toLocaleString()}
-        </span>
-        <div className="text-right">
-          <button className="text-primary text-[12px] font-bold transition-colors hover:text-white">
-            View Records
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Home() {
   const { data, isLoading, isError, refetch } = useCases();
   const { searchQuery, statusFilter, specialtyFilter } = useFilterStore();
@@ -109,7 +60,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader variant="queue" />
-      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 p-6">
+      <main className="flex w-full flex-1 flex-col gap-6 p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <div className="mb-1 flex items-center gap-2 text-primary/60">
@@ -150,28 +101,7 @@ export default function Home() {
         {isLoading ? (
           <LoadingSkeleton />
         ) : (
-          <div className="flex flex-1 flex-col overflow-hidden rounded-fas border border-border-main bg-bg-card shadow-card">
-            <div className="overflow-x-auto">
-              <div className="border-b border-border-main bg-bg-main/50 px-4 py-3 text-[10px] font-bold uppercase tracking-[0.15em] text-text-muted md:px-6">
-                <div className="grid min-w-[1180px] grid-cols-[140px_180px_160px_180px_190px_190px_140px] items-center">
-                  <span>Case ID</span>
-                  <span>Status</span>
-                  <span>Specialty</span>
-                  <span>Patient</span>
-                  <span>Received</span>
-                  <span>SLA Deadline</span>
-                  <span className="text-right">Actions</span>
-                </div>
-              </div>
-              <List
-                rowCount={filteredCases.length}
-                rowHeight={56}
-                rowComponent={CaseRow}
-                rowProps={{ data: { items: filteredCases } }}
-                style={{ height: 520, minWidth: 1180 }}
-              />
-            </div>
-          </div>
+          <CaseQueueTable items={filteredCases} />
         )}
         <div className="grid grid-cols-1 gap-6 pb-6 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon="pending_actions" label="Assigned to Me" value="12" toneClassName="text-primary" />

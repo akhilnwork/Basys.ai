@@ -18,8 +18,14 @@ type WorkspaceReviewPanelProps = {
     name: string;
     dob: string;
   };
+  request: {
+    service: string;
+    code: string;
+  };
   extractions: Extraction[];
   recommendation: Recommendation;
+  selectedFieldId?: string | null;
+  onSelectExtraction?: (fieldId: string) => void;
 };
 
 const decisionLabelMap: Record<string, string> = {
@@ -35,8 +41,11 @@ function formatConfidence(value: number) {
 export default function WorkspaceReviewPanel({
   caseId,
   member,
+  request,
   extractions,
   recommendation,
+  selectedFieldId,
+  onSelectExtraction,
 }: WorkspaceReviewPanelProps) {
   const decisionLabel =
     decisionLabelMap[recommendation.decision] ?? recommendation.decision;
@@ -45,7 +54,7 @@ export default function WorkspaceReviewPanel({
     <section className="custom-scrollbar relative flex w-[440px] flex-col overflow-y-auto bg-fas-pane">
       <div className="shrink-0 border-b border-fas-border p-6">
         <div className="flex items-center gap-4">
-          <div className="flex size-14 items-center justify-center rounded-fas border border-fas-border bg-fas-card text-fas-teal">
+          <div className="flex size-14 items-center justify-center rounded-fas border border-fas-border bg-fas-card text-primary">
             <span className="material-symbols-outlined text-[32px]">
               account_circle
             </span>
@@ -57,27 +66,33 @@ export default function WorkspaceReviewPanel({
             </p>
             <p className="mt-1 text-[10px] uppercase tracking-wider text-fas-text-muted">
               Case ID:{" "}
-              <span className="font-mono text-fas-teal">#{caseId}</span>
+              <span className="font-mono text-primary">#{caseId}</span>
+            </p>
+            <p className="mt-2 text-[10px] uppercase tracking-wider text-fas-text-muted">
+              Request:{" "}
+              <span className="font-mono text-primary">
+                {request.service} ({request.code})
+              </span>
             </p>
           </div>
         </div>
       </div>
       <div className="flex-1 space-y-6 p-6 pb-32">
-        <div className="relative overflow-hidden rounded-fas border border-fas-teal/20 bg-fas-card p-5 shadow-xl">
-          <div className="absolute bottom-0 left-0 top-0 w-1 bg-fas-teal" />
+        <div className="relative overflow-hidden rounded-fas border border-primary/20 bg-fas-card p-5 shadow-xl">
+          <div className="absolute bottom-0 left-0 top-0 w-1 bg-primary" />
           <div className="mb-4 flex items-start justify-between">
             <div>
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-fas-teal">
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-primary">
                 AI Recommendation
               </p>
               <h3 className="flex items-center gap-2 text-base font-bold text-white">
-                <span className="material-symbols-outlined text-fas-teal">
+                <span className="material-symbols-outlined text-primary">
                   check_circle
                 </span>
                 {decisionLabel} Recommendation
               </h3>
             </div>
-            <button className="p-1 text-fas-text-muted transition-colors hover:text-fas-teal">
+            <button className="p-1 text-fas-text-muted transition-colors hover:text-primary">
               <span className="material-symbols-outlined text-[18px]">
                 info
               </span>
@@ -86,12 +101,12 @@ export default function WorkspaceReviewPanel({
           <div className="space-y-3 text-xs leading-relaxed text-fas-text-muted">
             {recommendation.rationale.map((item) => (
               <div key={item} className="flex items-start gap-3">
-                <div className="mt-1.5 size-1.5 shrink-0 rounded-full bg-fas-teal" />
+                <div className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
                 <p>{item}</p>
               </div>
             ))}
           </div>
-          <button className="mt-5 w-full rounded-fas border border-fas-border bg-fas-pane py-2 text-[10px] font-bold uppercase tracking-wider text-fas-teal transition-all hover:bg-fas-bg">
+          <button className="mt-5 w-full rounded-fas border border-fas-border bg-fas-pane py-2 text-[10px] font-bold uppercase tracking-wider text-primary transition-all hover:bg-fas-bg">
             View Clinical Guidelines
           </button>
         </div>
@@ -101,7 +116,7 @@ export default function WorkspaceReviewPanel({
               Extracted Evidence
             </h3>
             <span className="rounded border border-fas-border bg-fas-card px-2 py-0.5 text-[10px] font-medium text-fas-text-muted">
-              3 FIELDS
+              {extractions.length} FIELDS
             </span>
           </div>
           <div className="space-y-2">
@@ -113,13 +128,25 @@ export default function WorkspaceReviewPanel({
                 item.confidence >= 0.85 ? "text-fas-success" : "text-fas-warning";
               const icon = isEvidence ? "target" : "article";
               const iconHover = isEvidence
-                ? "group-hover:text-fas-teal"
+                ? "group-hover:text-primary"
                 : "group-hover:text-fas-text-muted";
+              const isSelected = item.fieldId === selectedFieldId;
 
               return (
               <div
                 key={item.fieldId}
-                className="group flex items-center justify-between rounded-fas border border-fas-border bg-fas-card p-4 transition-colors hover:border-fas-teal"
+                className={`group flex items-center justify-between rounded-fas border bg-fas-card p-4 transition-colors hover:border-primary ${
+                  isSelected ? "border-primary/60 shadow-card" : "border-fas-border"
+                }`}
+                onClick={() => onSelectExtraction?.(item.fieldId)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onSelectExtraction?.(item.fieldId);
+                  }
+                }}
               >
                 <div className="flex flex-col">
                   <span className="mb-1 text-[9px] font-bold uppercase text-fas-text-muted">
@@ -151,14 +178,14 @@ export default function WorkspaceReviewPanel({
             Reviewer Notes
           </h3>
           <textarea
-            className="min-h-[100px] w-full rounded-fas border border-fas-border bg-fas-card p-3 text-sm text-white outline-none transition-all placeholder:text-fas-text-muted/50 focus:border-fas-teal focus:ring-1 focus:ring-fas-teal"
+            className="min-h-[100px] w-full rounded-fas border border-fas-border bg-fas-card p-3 text-sm text-white outline-none transition-all placeholder:text-fas-text-muted/50 focus:border-primary focus:ring-1 focus:ring-primary"
             placeholder="Enter clinical rationale for final determination..."
           />
         </div>
       </div>
-      <div className="absolute bottom-0 right-0 w-[440px] border-t border-fas-border bg-fas-pane/90 p-6 backdrop-blur-md">
+      <div className="sticky bottom-0 right-0 w-[440px] border-t border-fas-border bg-fas-pane/90 p-6 backdrop-blur-md">
         <div className="flex gap-3">
-          <button className="flex flex-[2] items-center justify-center gap-2 rounded-fas bg-fas-teal py-3 text-sm font-bold uppercase tracking-wide text-fas-bg transition-all hover:opacity-90">
+          <button className="flex flex-[2] items-center justify-center gap-2 rounded-fas bg-primary py-3 text-sm font-bold uppercase tracking-wide text-white transition-all hover:opacity-90">
             <span className="material-symbols-outlined text-[18px]">
               verified_user
             </span>

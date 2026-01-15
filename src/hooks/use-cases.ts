@@ -18,10 +18,30 @@ async function fetchCases(): Promise<Case[]> {
   return data.cases;
 }
 
+async function fetchCase(caseId: string): Promise<Case | null> {
+  const response = await fetch(`/api/cases/${caseId}`);
+  if (response.status === 404) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error("Failed to fetch case");
+  }
+  const data = (await response.json()) as { case: Case };
+  return data.case;
+}
+
 export function useCases() {
   return useQuery({
     queryKey: ["cases"],
     queryFn: fetchCases,
+  });
+}
+
+export function useCase(caseId: string) {
+  return useQuery({
+    queryKey: ["cases", caseId],
+    queryFn: () => fetchCase(caseId),
+    enabled: Boolean(caseId),
   });
 }
 
