@@ -21,12 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={sora.variable}>
-      <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700&display=optional"
-          rel="stylesheet"
-        />
-      </head>
+      <head />
       <body className="antialiased">
         <QueryProvider>{children}</QueryProvider>
       </body>
